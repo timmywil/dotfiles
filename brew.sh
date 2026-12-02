@@ -48,7 +48,9 @@ gem update
 gem cleanup
 
 # Install Java
-brew install --cask temurin@21
+brew install openjdk@25
+# Keg-only; link it so `java` is on the PATH
+brew link --force openjdk@25
 
 # Install more recent versions of some macOS tools.
 brew install vim
