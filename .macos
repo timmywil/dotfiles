@@ -319,8 +319,8 @@ defaults write com.apple.finder FXInfoPanesExpanded -dict \
 # Enable highlight hover effect for the grid view of a stack (Dock)
 defaults write com.apple.dock mouse-over-hilite-stack -bool true
 
-# Set the icon size of Dock items to 36 pixels
-defaults write com.apple.dock tilesize -int 36
+# Set the icon size of Dock items to 42 pixels
+defaults write com.apple.dock tilesize -int 42
 
 # Change minimize/maximize window effect
 defaults write com.apple.dock mineffect -string "scale"
@@ -471,14 +471,43 @@ defaults write com.google.Chrome AppleEnableMouseSwipeNavigateWithScrolls -bool 
 defaults write com.google.Chrome DisablePrintPreview -bool true
 
 ###############################################################################
-# SizeUp.app                                                                  #
+# Window tiling                                                               #
 ###############################################################################
 
-# Start SizeUp at login
-defaults write com.irradiatedsoftware.SizeUp StartAtLogin -bool true
+# System-wide tiling shortcuts (System Settings → Keyboard → Keyboard Shortcuts
+# → Windows), replacing SizeUp. The defaults need the fn key.
+#
+# SizeUp action       Shortcut   ID       Settings name
+# Left/Right/Up/Down  ⌥⌘ arrows  240–243  Tile Left/Right/Top/Bottom Half
+# Full Screen         ⌥⌘M        237      Fill
+# Center              ⌥⌘,        238      Center (moves only, no resize)
+# Not bound yet (old SizeUp shortcuts):
+# Upper Left/Right    ⌃⇧⌘K/L     244/245  Tile Top Left/Right Quarter
+# Lower Left/Right    ⌃⇧⌘,/.     246/247  Tile Bottom Left/Right Quarter
+# SnapBack            ⌃⌥⌘/       239      Return to Previous Size
+# Move to Space       ⌃⌘ arrows  none; drag the window and press ⌃←/→
+#
+# Args: ID, character code (65535 for none), key code, modifier mask
+# Modifiers: ⇧ 131072, ⌃ 262144, ⌥ 524288, ⌘ 1048576, plus 8388608 for arrows
+hotkey() {
+	defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>$2</integer><integer>$3</integer><integer>$4</integer></array><key>type</key><string>standard</string></dict></dict>"
+}
+hotkey 240 65535 123 9961472 # Tile Left Half: ⌥⌘←
+hotkey 241 65535 124 9961472 # Tile Right Half: ⌥⌘→
+hotkey 242 65535 126 9961472 # Tile Top Half: ⌥⌘↑
+hotkey 243 65535 125 9961472 # Tile Bottom Half: ⌥⌘↓
+hotkey 237 109 46 1572864    # Fill: ⌥⌘M
+hotkey 238 44 43 1572864     # Center: ⌥⌘,
+# Apply without logging out
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 
-# Don’t show the preferences window on next start
-defaults write com.irradiatedsoftware.SizeUp ShowPrefsOnNextStart -bool false
+# Moving between displays only exists as a Window menu item, so it is a per-app
+# menu shortcut: ⌃⌥←/↓/→ for the left/center/right display. Display names are
+# specific to the desk setup; apps pick these up on relaunch.
+# Keys: `\033` separates menu path levels. Values: @ ⌘, ~ ⌥, ^ ⌃, $ ⇧.
+defaults write NSGlobalDomain NSUserKeyEquivalents -dict-add "\033Window\033Move to XG259CM" "^~\U2190"
+defaults write NSGlobalDomain NSUserKeyEquivalents -dict-add "\033Window\033Move to 27GN950" "^~\U2193"
+defaults write NSGlobalDomain NSUserKeyEquivalents -dict-add "\033Window\033Move to ROG PG279Q" "^~\U2192"
 
 ###############################################################################
 # Kill affected applications                                                  #
@@ -490,7 +519,6 @@ for app in "Activity Monitor" \
 	"Finder" \
 	"Google Chrome" \
 	"Photos" \
-	"SizeUp" \
 	"SystemUIServer" \
 	"Terminal"; do
 	killall "${app}" &> /dev/null
