@@ -7,7 +7,6 @@ files=(
 	.bash_profile
 	.bash_prompt
 	.bashrc
-	.claude/settings.json
 	.curlrc
 	.editorconfig
 	.exports
@@ -34,17 +33,19 @@ files=(
 
 rsync --exclude ".DS_Store" -avhR --no-perms "${files[@]}" ~;
 
-# Claude sessions edit ~/.claude/CLAUDE.md directly, so an existing home copy
-# wins: pull it into the repo instead of overwriting it
-if [ -f ~/.claude/CLAUDE.md ]; then
-	if ! cmp -s ~/.claude/CLAUDE.md .claude/CLAUDE.md; then
-		cp ~/.claude/CLAUDE.md .claude/CLAUDE.md;
-		echo "Updated .claude/CLAUDE.md from ~/.claude/CLAUDE.md; review and commit it";
+# Claude writes these in ~ directly, so an existing home copy wins: pull it
+# into the repo instead of overwriting it
+for f in .claude/CLAUDE.md .claude/settings.json; do
+	if [ -f ~/"$f" ]; then
+		if ! cmp -s ~/"$f" "$f"; then
+			cp ~/"$f" "$f";
+			echo "Updated $f from ~/$f; review and commit it";
+		fi;
+	else
+		mkdir -p ~/.claude;
+		cp "$f" ~/"$f";
 	fi;
-else
-	mkdir -p ~/.claude;
-	cp .claude/CLAUDE.md ~/.claude/CLAUDE.md;
-fi;
+done;
 
 # Add gpg-agent.conf to ~/.gnupg
 cp -f gpg-agent.conf ~/.gnupg/;
