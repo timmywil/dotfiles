@@ -31,7 +31,8 @@ files=(
 # .extra is untracked and optional
 [ -e .extra ] && files+=(.extra);
 
-rsync --exclude ".DS_Store" -avhR --no-perms "${files[@]}" ~;
+# cp, not rsync: Git Bash on Windows has no rsync
+cp -R "${files[@]}" ~/;
 
 # Claude writes these in ~ directly, so an existing home copy wins: pull it
 # into the repo instead of overwriting it
@@ -47,7 +48,7 @@ for f in .claude/CLAUDE.md .claude/settings.json; do
 	fi;
 done;
 
-# Add gpg-agent.conf to ~/.gnupg
-cp -f gpg-agent.conf ~/.gnupg/;
+# Add gpg-agent.conf to ~/.gnupg (macOS only; absent on the windows branch)
+[ -f gpg-agent.conf ] && cp -f gpg-agent.conf ~/.gnupg/;
 
 source ~/.bash_profile;
