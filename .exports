@@ -46,6 +46,10 @@ export PROMPT_COMMAND="history -a"
 # Test Flutter in Brave
 # export CHROME_EXECUTABLE="/c/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
 
+# Allow the adb server to start while connected to a VPN
+# https://stackoverflow.com/questions/78970799/adb-server-does-not-start-when-vpn-is-active
+export ADB_MDNS_OPENSCREEN=0
+
 # Disable non-essential traffic for Claude
 export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 
