@@ -1066,7 +1066,7 @@
 			<key>HotKey Alternate Shortcuts</key>
 			<array/>
 			<key>HotKey Characters</key>
-			<string> </string>
+			<string></string>
 			<key>HotKey Characters Ignoring Modifiers</key>
 			<string> </string>
 			<key>HotKey Key Code</key>
@@ -1290,6 +1290,8 @@
 			<integer>1</integer>
 			<key>Shortcut</key>
 			<string></string>
+			<key>Show Rich Tab Content</key>
+			<true/>
 			<key>Silence Bell</key>
 			<false/>
 			<key>Smart Cursor Color</key>
@@ -1401,6 +1403,14 @@
 			<integer>15</integer>
 			<key>Working Directory</key>
 			<string>/Users/twillison</string>
+			<key>iTermStringsWithNULs</key>
+			<dict>
+				<key>HotKey Characters</key>
+				<array>
+					<string></string>
+					<string></string>
+				</array>
+			</dict>
 		</dict>
 	</array>
 	<key>OnlyWhenMoreTabs</key>
