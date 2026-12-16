@@ -69,7 +69,7 @@ export PATH="$PATH:$HOME/code/flutter/bin"
 export PATH="$PATH:$HOME/AppData/Local/Pub/Cache/bin"
 
 # Test Flutter in Brave
-export CHROME_EXECUTABLE="/c/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
+# export CHROME_EXECUTABLE="/c/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
 
 # Add lcov tools in Windows
 export PATH="$PATH:/c/ProgramData/chocolatey/lib/lcov/tools/bin"
