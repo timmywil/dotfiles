@@ -7,6 +7,7 @@
 - Commit messages: conventional commits with a scope (e.g. `feat(inbox): ...`), bulleted body, concise.
 - Never hard-wrap lines in commit messages, markdown, or prose — one line per paragraph/bullet; editors soft-wrap.
 - Feature branches are prefixed with `feature/` (e.g. `feature/one-1234`), never `feat/`. The `feat` spelling is for commit types only.
+- Before creating or switching branches, run `git branch --show-current`. If I'm already off the default branch, commit there; only create a branch when still on `main`. The session-start git status goes stale because I often create the branch mid-session.
 
 # Communication
 

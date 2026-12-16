@@ -1,7 +1,15 @@
 {
+  "model": "fable",
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-fable-5-2": {
+      "autoCompactWindow": 1000000
+    }
+  },
   "theme": "dark",
   "switchModelsOnFlag": true,
   "remoteControlAtStartup": false,
-  "model": "fable"
+  "enabledPlugins": {
+    "linear@claude-plugins-official": true
+  }
 }
