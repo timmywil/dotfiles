@@ -131,7 +131,7 @@
 [pack]
 	deltaCacheSize = 2047m
 	packSizeLimit = 2047m
-	windowMemory = vim
+	windowMemory = 2047m
 
 [color]
 
