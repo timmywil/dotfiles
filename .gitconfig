@@ -29,12 +29,43 @@
 	pr-clean = "!git for-each-ref refs/heads/pr/* --format='%(refname)' | while read ref ; do branch=${ref#refs/heads/} ; git branch -D $branch ; done"
 	pp = format-patch -U8 --stdout
 
-	# Delete local branches whose upstream is gone, but skip any with commits
-	# not yet integrated into the default branch. Collapses each branch's total
-	# diff (since its merge-base) into one synthetic commit and asks git cherry
-	# whether the default branch already contains a patch-equivalent of it, so
-	# squash/rebase merges all count.
-	gone = "!f() { git fetch --all --prune; default=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main); git branch -vv | awk '/: gone]/{print $1}' | while read -r branch; do base=$(git merge-base \"$default\" \"$branch\"); squash=$(git commit-tree \"$branch^{tree}\" -p \"$base\" -m _); if [ -z \"$(git cherry \"$default\" \"$squash\" | grep '^+')\" ]; then git branch -D \"$branch\"; else echo \"Skipping $branch: has commits not in $default\"; fi; done; }; f"
+	# Delete local branches whose work is in the default branch: those removed
+	# from the remote, and those never given an upstream.
+	# A branch counts as merged when some commit on the default branch holds
+	# every file the branch changed exactly as the branch has it. That covers
+	# squash and rebase merges, and each branch of a stack, whose changes land
+	# as several commits and include the branches beneath it.
+	# Skips a branch with changes not yet in the default branch, saying so when
+	# its remote branch is gone.
+	gone = "!f() { \
+		git fetch --all --prune; \
+		default=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main); \
+		changed=$(mktemp); \
+		git for-each-ref --format='%(refname:short)|%(upstream)|%(upstream:track)|%(worktreepath)' refs/heads | \
+		while IFS='|' read -r branch upstream track worktree; do \
+			[ -z \"$worktree\" ] || continue; \
+			[ -z \"$upstream\" ] || [ \"$track\" = '[gone]' ] || continue; \
+			base=$(git merge-base \"$default\" \"$branch\") || continue; \
+			merged=; \
+			if [ \"$base\" = \"$(git rev-parse \"$branch\")\" ]; then \
+				[ -z \"$upstream\" ] || merged=1; \
+			else \
+				git -c core.quotepath=off diff --no-renames --name-only \"$base\" \"$branch\" > \"$changed\"; \
+				for commit in $({ echo \"$base..$default\"; echo --; cat \"$changed\"; } | git --literal-pathspecs rev-list --stdin); do \
+					if ! git -c core.quotepath=off diff --no-renames --name-only \"$commit\" \"$branch\" | grep -Fxqf \"$changed\"; then \
+						merged=1; \
+						break; \
+					fi; \
+				done; \
+			fi; \
+			if [ -n \"$merged\" ]; then \
+				git branch -D \"$branch\"; \
+			elif [ -n \"$upstream\" ]; then \
+				echo \"Skipping $branch: has changes not in $default\"; \
+			fi; \
+		done; \
+		rm -f \"$changed\"; \
+	}; f"
 
 	# Clone a repository including all submodules
 	c = clone --recursive
